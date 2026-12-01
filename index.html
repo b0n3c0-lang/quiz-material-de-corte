@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9f5ff">
+<title>Quiz: Troca de Material de Corte</title>
+<style>
+:root{color-scheme:light;--bg:#e9f5ff;--card:#fff;--ink:#16324a;--mut:#47657d;--line:#c9dff0;--g:#158557;--gs:#0d5e3c;--b:#1d6fd6;--o:#ff9f1c;--no:#d64545;--ns:#9b2c2c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;overflow-x:hidden}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+#app{width:100%;max-width:560px;padding:18px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;align-items:center;gap:16px}
+.screen.on{display:flex;animation:fade .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:900;text-align:center}
+.sub{margin:0;text-align:center;font-size:17px;font-weight:700;color:var(--mut)}
+.rc{margin:0;font-size:14px;font-weight:800;color:var(--mut);text-align:center}
+.row{align-self:stretch;display:flex;align-items:center;gap:12px}
+.pl,.snd,.cd,.o,.bb,.stat,.pill{background:var(--card);border:2px solid var(--line)}
+.pl,.snd,.pill{box-shadow:0 3px 0 var(--line)}
+.pl{border-radius:99px;padding:6px 16px;font-weight:800;font-size:15px}
+.pill{border-radius:99px;padding:5px 12px;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.snd{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
+.cd,.stat{box-shadow:0 5px 0 var(--line)}
+.cd{align-self:stretch;border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.rw{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;gap:10px}
+.rw span{display:flex;gap:4px;flex-wrap:wrap}
+.pr{height:14px;border-radius:99px;background:#e1edf6;overflow:hidden}
+.pr i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--b),var(--g));transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.mini-btn{border:2px solid var(--line);background:#f4f9fd;color:var(--mut);border-radius:12px;padding:5px 11px;font:800 12.5px Nunito,sans-serif;cursor:pointer;box-shadow:0 2px 0 var(--line);white-space:nowrap}
+.mini-btn:active{transform:translateY(2px);box-shadow:none}
+.go{align-self:stretch;position:relative;height:64px;border:0;border-radius:20px;background:var(--g);color:#fff;font:900 20px Nunito,sans-serif;letter-spacing:.06em;box-shadow:0 6px 0 var(--gs);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.go:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--gs)}
+.go:disabled{background:#d3e4f2;color:#6f879b;box-shadow:0 6px 0 #b7cfe3;cursor:default}
+.go.bad{background:var(--no);box-shadow:0 6px 0 var(--ns)}
+.go.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.go.pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--g);animation:ping 1.6s infinite;pointer-events:none}
+@keyframes ping{to{transform:scale(1.1,1.5);opacity:0}}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.mc{display:block;border:0;background:none;padding:0}
+button.mc{cursor:pointer}
+#m0{width:150px;margin-top:auto}
+#qm{width:100px;flex:none}
+#m2{width:140px}
+.m{display:block;width:100%;height:auto;overflow:visible}
+.m .mo,.m .br,.m .sw,.m .hand,.m .tu,.m .td{display:none}
+.m .m1{display:inline}
+.m .bd{animation:bob 2.4s ease-in-out infinite;transform-origin:100px 178px}
+.m .ey{animation:bk 4s infinite;transform-origin:100px 114px}
+.m[data-s=ok] .m1,.m[data-s=no] .m1{display:none}
+.m[data-s=ok] .m2,.m[data-s=no] .m3,.m[data-s=no] .br,.m[data-s=no] .sw,.m[data-s=hurry] .sw,.m[data-s=ok] .hand,.m[data-s=no] .hand,.m[data-s=ok] .tu,.m[data-s=no] .td{display:inline}
+.m[data-s=ok] .bd{animation:jump .7s cubic-bezier(.3,1.6,.5,1),bob 2.4s ease-in-out .7s infinite}
+.m[data-s=hurry] .bd{animation-duration:.5s}
+.m[data-s=no] .hd{animation:hs .5s;transform-origin:100px 130px}
+.m[data-s=ok] .hand,.m[data-s=no] .hand{animation:hp .5s cubic-bezier(.2,1.6,.4,1);transform-origin:132px 143px}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes bk{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes jump{35%{transform:translateY(-16px) scale(1.04)}}
+@keyframes hs{20%{transform:translateX(-5px) rotate(-3deg)}60%{transform:translateX(5px) rotate(3deg)}}
+@keyframes hp{from{transform:scale(0) rotate(-30deg)}}
+.x{flex:none;width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--mut)}
+.x.ask{width:auto;padding:0 12px;border-radius:14px;background:#fde4e4;color:#9b2c2c;font:900 14px Nunito,sans-serif}
+.x.ask svg{display:none}
+.x.ask::after{content:"Sair?"}
+.pg{flex:1;min-width:40px;height:16px;border-radius:99px;background:#d3e4f2;overflow:hidden}
+.pg i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);border-radius:99px;background:var(--g);box-shadow:inset 0 5px 0 rgba(255,255,255,.28);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.fl{display:flex;align-items:center;gap:4px;font-weight:900;font-size:18px;color:#b45f00}
+.fl.pop{animation:pp .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pp{40%{transform:scale(1.3)}}
+.tr{color:#8a4b00;font-weight:900;font-size:15px}
+.tb{flex:1;height:12px;border-radius:99px;background:#ffe3b3;overflow:hidden}
+.tb i{display:block;height:100%;transform-origin:left;border-radius:99px;background:var(--o)}
+.tr.hot .tb{background:#ffd5d5}
+.tr.hot .tb i{background:#e04b4b}
+.tr.hot b{color:#b42323;animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.15)}}
+.qr{align-self:stretch;flex:1;min-height:104px;display:flex;align-items:center;gap:14px}
+.qr.in{animation:fade .4s cubic-bezier(.2,.8,.2,1)}
+.bb{position:relative;flex:1;margin:0;border-radius:22px;box-shadow:0 4px 0 var(--line);padding:16px 18px;font-size:21px;line-height:1.18;font-weight:900}
+.bb::before{content:"";position:absolute;left:-10px;top:30px;width:16px;height:16px;background:#fff;border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.os{align-self:stretch;display:flex;flex-direction:column;gap:12px}
+.o{display:flex;align-items:center;gap:12px;min-height:66px;border-radius:18px;box-shadow:0 4px 0 var(--line);padding:8px 14px;text-align:left;font:800 15.5px/1.22 Nunito,sans-serif;color:var(--ink);cursor:pointer;animation:in .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 70ms);transition:transform .1s,border-color .15s,background .15s,opacity .2s}
+@keyframes in{from{opacity:0;transform:translateX(-18px)}}
+.o:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.o i{flex:none;width:36px;height:36px;border-radius:10px;background:var(--bg);border:2px solid var(--line);color:var(--b);display:grid;place-items:center;font:900 17px Nunito,sans-serif;font-style:normal}
+.o.sl{border-color:var(--b);background:#dcebff;box-shadow:0 4px 0 var(--b)}
+.o.ok{border-color:var(--g);background:#d9f5e7;box-shadow:0 4px 0 var(--g)}
+.o.bad{border-color:var(--no);background:#fde4e4;box-shadow:0 4px 0 var(--no);animation:shake .4s}
+.o.sl i{background:var(--b);border-color:var(--b);color:#fff}
+.o.ok i{background:var(--g);border-color:var(--g);color:#fff}
+.o.bad i{background:var(--no);border-color:var(--no);color:#fff}
+.o.dim{opacity:.5}
+.o:disabled{cursor:default}
+@keyframes shake{20%{transform:translateX(-7px)}60%{transform:translateX(7px)}}
+.fb{display:none;align-self:stretch;border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.45;font-weight:700}
+.fb.on{display:block;animation:fade .35s}
+.fb.good{background:#d9f5e7;color:#0d5e3c}
+.fb.bad{background:#fde4e4;color:#8f1f1f}
+.fb strong{display:block;font-size:16px;font-weight:900;margin-bottom:2px}
+.ft{justify-content:space-between;color:var(--mut);font-size:12px;font-weight:800}
+.fp{position:fixed;z-index:10;font-weight:900;font-size:26px;color:var(--g);pointer-events:none;transform:translate(-50%,0);animation:fp .9s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes fp{to{transform:translate(-50%,-70px);opacity:0}}
+.big{display:flex;flex-direction:column;align-items:center;font-size:64px;font-weight:900;line-height:1;color:var(--g)}
+.big small{font-size:15px;color:var(--mut);font-weight:800;margin-top:4px}
+.stars{display:flex;gap:8px}
+.stars span{display:block}
+.stars .on{animation:star .55s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i) * .25s + .3s)}
+@keyframes star{from{transform:scale(0) rotate(-45deg)}}
+.stats{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{border-radius:20px;padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat small{color:var(--mut);font-size:12px;font-weight:800}
+.rev{font-size:14px}
+.ri{display:flex;gap:10px;align-items:flex-start;line-height:1.4;font-weight:800}
+.ri em{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900;background:var(--g)}
+.ri em.n{background:var(--no)}
+.ri p{color:var(--mut);margin:4px 0 0;font-size:13px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<template id="mt"><svg class="m" viewBox="0 0 200 190" aria-hidden="true"><ellipse cx="100" cy="181" rx="52" ry="8" fill="#c9dff0"/><g class="bd"><rect x="62" y="130" width="76" height="48" rx="22" fill="#ff9f1c"/><rect x="62" y="150" width="76" height="8" fill="#ffe3b3"/><g class="hd"><circle cx="100" cy="92" r="46" fill="#ffd9a8"/><path d="M50 88c0-34 22-56 50-56s50 22 50 56z" fill="#ffc533"/><rect x="92" y="26" width="16" height="54" rx="8" fill="#e09b00"/><rect x="38" y="84" width="124" height="15" rx="7.5" fill="#e09b00"/><g class="ey"><circle cx="82" cy="114" r="5.5" fill="#16324a"/><circle cx="118" cy="114" r="5.5" fill="#16324a"/></g><path class="br" d="M70 104l16 5M130 104l-16 5" stroke="#16324a" stroke-width="4" stroke-linecap="round"/><path class="mo m1" d="M84 130q16 12 32 0" stroke="#16324a" stroke-width="4" fill="none" stroke-linecap="round"/><path class="mo m2" d="M82 126q18 24 36 0z" fill="#16324a"/><path class="mo m3" d="M86 138q14-12 28 0" stroke="#16324a" stroke-width="4" fill="none" stroke-linecap="round"/><path class="sw" d="M152 76q9 14 0 19q-9-5 0-19z" fill="#6ec3ff"/></g></g><g class="hand"><rect x="132" y="134" width="26" height="18" rx="9" fill="#ff9f1c"/><rect class="tu" x="161" y="96" width="13" height="34" rx="6.5" fill="#ffd9a8" stroke="#e2b27e" stroke-width="2"/><rect class="td" x="161" y="150" width="13" height="34" rx="6.5" fill="#ffd9a8" stroke="#e2b27e" stroke-width="2"/><rect x="150" y="124" width="34" height="32" rx="11" fill="#ffd9a8" stroke="#e2b27e" stroke-width="2"/></g></svg></template>
+<main id="app">
+
+<section class="screen on" id="s-start">
+  <div class="row" style="justify-content:space-between"><span class="pl">Campo · Troca de Corte</span><button class="snd" type="button" aria-label="Som" aria-pressed="true"></button></div>
+  <button class="mc" id="m0" type="button" aria-label="Capacete de segurança"></button>
+  <h1>Troca de material de corte</h1>
+  <p class="sub">Avalie seus conhecimentos sobre os procedimentos e normas de segurança na troca do material de corte.</p>
+  <div class="cd">
+    <div class="rw"><span id="mem-label">Progresso do treinamento: 0/24 concluídas</span><button class="mini-btn" id="reset-mem" type="button">Reiniciar progresso</button></div>
+    <div class="pr"><i id="mem-bar"></i></div>
+    <div class="rw"><span>15 questões por sessão · 60 s por questão</span></div>
+  </div>
+  <button class="go pulse" id="go0" type="button" style="margin-top:auto">COMEÇAR</button>
+  <p class="rc" id="best"></p>
+</section>
+
+<section class="screen" id="s-play">
+  <div class="row"><button class="x" id="x" type="button" aria-label="Sair"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="pg"><i id="pg"></i></div><span class="fl" id="flw"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ff9f1c" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><b id="fl">0</b></span><span class="pill" id="score">0 pts</span></div>
+  <div class="row tr" id="tr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><div class="tb"><i id="tb"></i></div><b id="sec">60 s</b></div>
+  <div class="qr" id="qr"><div class="mc" id="qm"></div><h2 class="bb" id="q"></h2></div>
+  <div class="os" id="opts" role="group" aria-label="Alternativas"></div>
+  <div class="fb" id="fb" role="status" aria-live="polite"></div>
+  <button class="go" id="go" type="button" disabled>VERIFICAR</button>
+  <div class="row ft"><button class="snd" type="button" aria-label="Som" aria-pressed="true"></button><span id="qpos">Questão 1/15</span></div>
+</section>
+
+<section class="screen" id="s-end">
+  <div class="mc" id="m2"></div>
+  <h1 id="rank"></h1>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="big"><span id="final">0</span><small>pontos</small></div>
+  <p class="rc" id="rec"></p>
+  <div class="stats">
+    <div class="stat"><b id="st-ok">0</b><small>Acertos</small></div>
+    <div class="stat"><b id="st-st">0</b><small>Melhor sequência</small></div>
+    <div class="stat"><b id="st-tm">0s</b><small>Tempo médio</small></div>
+  </div>
+  <div class="cd rev" id="rev"></div>
+  <button class="go alt" id="redo" type="button" style="display:none">Revisar questões incorretas</button>
+  <button class="go" id="again" type="button">Novo teste</button>
+</section>
+
+</main>
+<script>
+(function(){
+"use strict";
+const T=60,ROUND=15,RM=matchMedia("(prefers-reduced-motion:reduce)").matches,K="qtmc-best-v5",MK="qtmc-mem-v3";
+const QS=[
+["Quais EPIs são necessários para a troca do material de corte?","Capacete com jugular, óculos, luvas de segurança (vaqueta) e botina com perneira ou coturno","Apenas luvas e óculos","Boné, luvas de algodão e botina comum","Capacete sem jugular e tênis","A troca exige o conjunto completo de EPIs, todos em bom estado."],
+["A luva está danificada. O que fazer?","Não usar e pedir a troca imediatamente","Usar assim mesmo, pois a troca é rápida","Usar duas luvas, uma sobre a outra","Fazer o serviço sem luvas","EPI danificado não deve ser usado: peça a substituição antes de iniciar."],
+["Na APR, você não se sente seguro para executar a troca. O que fazer?","Parar o trabalho e chamar o líder","Executar com cuidado e avisar depois","Pedir a um colega sem avisar o líder","Ignorar o risco se for rápido","Na dúvida, pare e chame o líder. A vida vem em primeiro lugar."],
+["Onde parar a máquina para a troca?","Em local limpo, plano, nivelado e longe de obstáculos e pessoas","Em declive, para facilitar o acesso","Embaixo de rede de energia","Em qualquer local, com o motor ligado","O local deve dar estabilidade e estar livre de redes de energia e veículos em movimento."],
+["Qual a distância mínima de outra máquina ou veículo florestal em atividade?","100 metros","10 metros","30 metros","50 metros","É proibido entrar no raio de 100 metros de máquina ou veículo florestal em atividade."],
+["Como posicionar o cabeçote antes da troca?","A 90º do braço, a cerca de 1,30 m do chão, com as facas de desgalhamento fechadas","Encostado no chão, com as facas abertas","A mais de 3 metros de altura","Inclinado, com as facas abertas","Cabeçote na altura aproximada do peito/tórax (~1,30 m), em local limpo e com facas fechadas."],
+["O que fazer com a máquina antes de iniciar a troca?","Puxar a alavanca de segurança (se houver), desligar a máquina e deixar a chave totalmente desligada","Deixar em marcha lenta","Apenas soltar o acelerador","Desligar só o sistema de corte","Máquina totalmente desligada evita acionamentos acidentais."],
+["Qual a forma correta de subir e descer da máquina?","De frente, com três pontos de apoio e sem objetos nas mãos","De costas, carregando as ferramentas","Pulando do último degrau","De lado, com uma só mão de apoio","Sempre de frente para a máquina. É proibido subir ou descer com objetos nas mãos."],
+["Como retirar a corrente com a cinta de segurança?","Prender a cinta, firmar a mão na alça e puxar a corrente para o lado e para frente, tirando-a da canaleta","Puxar a corrente com as mãos, sem cinta","Puxar com a máquina ligada","Puxar para cima, sem usar a alça","A cinta permite um puxão forte e seguro, com as mãos longe da corrente tensionada."],
+["A corrente ainda está tensionada. Qual o cuidado antes de colocar a cinta?","Aliviar a tensão com um pano, sem contato direto das mãos","Segurar a corrente com a mão desprotegida","Colocar a cinta sem aliviar a tensão","Esperar a corrente soltar sozinha","O pano alivia a tensão com segurança, antes do puxão com a cinta."],
+["Onde ficar durante a troca do conjunto de corte?","Fora da área de queda do cabeçote (linha de fogo)","Embaixo do cabeçote, para ver melhor","Apoiado no braço hidráulico","Em qualquer lugar, pois a máquina está desligada","O cabeçote pode cair em caso de falha no sistema hidráulico."],
+["Qual afirmação sobre ferramentas e superfícies está correta?","É proibido usar ferramenta danificada ou improvisada, e é preciso checar se a superfície está superaquecida antes de tocar","Pode improvisar se a original faltar","Pode forçar a ferramenta para soltar mais rápido","Superfície quente não oferece risco","Ferramenta improvisada e esforço excessivo aumentam o risco de acidente."],
+["Com tensionamento automático hidráulico, o que vale para a sapata?","Não tem parafuso de ajuste e deve estar sempre limpa para facilitar a colocação do sabre","Precisa de chave a cada troca","Não precisa de limpeza","Deve receber graxa em excesso","O hidráulico tensiona o sabre lateralmente; sujeira atrapalha o encaixe."],
+["Depois de montar sabre e corrente, o que fazer antes de voltar à operação?","Checar a fixação e o giro completo, voltar à cabine e ligar em baixa rotação, acionando o corte para tensionar, assentar e lubrificar","Ligar em alta rotação para testar","Voltar direto ao corte","Ligar com pessoas ainda perto do cabeçote","Antes de ligar, confirme que não há pessoas ou obstáculos por perto."],
+["Como guardar o material de corte e as ferramentas no fim?","Em local seguro, nunca soltos ou junto de pessoas, e o material cortante com bainha de proteção","No chão, ao lado da máquina","Soltos, na cabine com as pessoas","Em qualquer lugar fora do cabeçote","É proibido deixar material jogado no chão. A bainha é obrigatória."],
+["Ao inspecionar o sabre usado durante a troca, o que deve ser verificado?","Trincas, empenamento, desgaste irregular nos trilhos e estado da ponta rolante (pinhão)","Apenas a cor da pintura externa","Somente o comprimento total do sabre","Nada, pois sabre não sofre desgaste","Trincas ou desgaste severo nos trilhos comprometem o alinhamento e a segurança."],
+["Por que remover cavacos, serragem e resina da canaleta e da tampa lateral antes da montagem?","Para evitar travamento da corrente, desgaste prematuro e encaixe incorreto do conjunto","Apenas por estética","Para aumentar o atrito da corrente","Porque serragem molhada cola o sabre","Resíduos acumulados impedem o assentamento correto e forçam o sistema."],
+["Qual o sentido correto de montagem dos dentes cortantes da corrente em relação ao giro?","Dentes cortantes voltados para a frente no lado superior (sentido de corte)","Dentes voltados para trás no lado superior","Dentes voltados para baixo no lado superior","Qualquer sentido, desde que fique esticada","Montar a corrente invertida impede o corte eficiente e aumenta o esforço."],
+["Durante o manuseio de correntes de corte, qual postura de mão é mais segura?","Evitar apoiar a mão livre no caminho da lâmina e usar sempre luvas adequadas","Segurar os elos cortantes com a ponta dos dedos sem luva","Apontar a corrente solta na direção do rosto ou corpo","Balançar a corrente com uma mão para desenroscar","Cortes nas mãos ocorrem com frequência por contato direto ou impulsos descontrolados."],
+["Antes de acionar o teste em baixa rotação na cabine, o que é obrigatório verificar ao redor?","Que o colaborador e terceiros estejam fora do raio de ação do cabeçote e sem obstáculos próximos","Apenas que o vidro da cabine esteja limpo","Somente que o cronômetro da máquina esteja zerado","Nada, se a alavanca estiver destravada","A área ao redor do cabeçote deve estar livre antes de qualquer acionamento."],
+["O que fazer se, após a montagem, a corrente apresentar folga excessiva ou não girar livremente?","Desligar novamente o sistema, checar montagem e tensionamento, e corrigir antes de operar","Insistir acelerando para ver se ajusta sozinha","Forçar com alavanca enquanto o motor gira","Ignorar se for apenas um pequeno estalo","Falhas no assentamento ou tensionamento exigem parada e correção imediata."],
+["Qual cuidado ergonômico ajuda a prevenir lesões nas costas durante a troca?","Manter o cabeçote na altura do peito (~1,30 m), aproximar a carga do corpo e evitar torções bruscas do tronco","Inclinar o tronco totalmente para frente com peso distante","Levantar o sabre com o braço esticado acima da cabeça","Girar apenas a coluna sem mover os pés","A altura adequada do cabeçote reduz sobrecarga lombar e melhora o controle."],
+["Por que a limpeza da área ao redor do ponto de parada é importante antes da troca?","Para evitar tropeços, escorregões e perda de ferramentas ou peças pequenas no solo","Apenas para não sujar o macacão","Porque galhos secos atraem insetos","Não tem relação com a segurança da troca","Piso irregular ou com detritos aumenta o risco de queda durante a manutenção."],
+["Se uma nova ocorrência ou quase-acidente acontecer na troca de material de corte, qual a conduta?","Comunicar imediatamente a liderança e o SST para investigar a causa raiz e atualizar a APR","Esconder o ocorrido se ninguém se feriu","Esperar a próxima reunião mensal sem registrar","Culpar apenas a pressa do turno anterior","Registrar quase-acidentes e falhas evita que o mesmo acidente se repita."]
+];
+const $=i=>document.getElementById(i);
+const SPK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 010 6"/></svg>';
+const MUTE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const star=(on,z)=>'<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="'+(on?"#ffc533":"#eef5fb")+'" stroke="'+(on?"#e09b00":"#b7cfe3")+'" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/></svg>';
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0,x=a[i];a[i]=a[j];a[j]=x}return a};
+const best=()=>{try{return+localStorage.getItem(K)||0}catch(e){return 0}};
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const show=id=>["s-start","s-play","s-end"].forEach(s=>$(s).classList.toggle("on",s===id));
+const setM=s=>document.querySelectorAll(".m").forEach(m=>m.setAttribute("data-s",s));
+document.querySelectorAll(".mc").forEach(e=>e.innerHTML=$("mt").innerHTML);
+let st,cur=0,t0=0,locked=true,playing=false,order=[],lastSec=T,pauseAt=0,mute=false,sel=null;
+try{mute=localStorage.getItem("qtmc-mute")==="1"}catch(e){}
+const tw=[{e:$("score"),s:" pts",v:0,t:0,r:0},{e:$("final"),s:"",v:0,t:0,r:0}];
+
+function getMem(){
+  try{
+    const r=JSON.parse(localStorage.getItem(MK)||"{}");
+    return {seen:Array.isArray(r.seen)?r.seen:[],hit:Array.isArray(r.hit)?r.hit:[]};
+  }catch(e){return {seen:[],hit:[]}}
+}
+function saveMem(m){try{localStorage.setItem(MK,JSON.stringify(m))}catch(e){}}
+function markMem(idx,ok){
+  const m=getMem();
+  if(!m.seen.includes(idx))m.seen.push(idx);
+  if(ok&&!m.hit.includes(idx))m.hit.push(idx);
+  saveMem(m);renderMem();
+}
+function renderMem(){
+  const m=getMem();
+  const seen=m.seen.filter(i=>i>=0&&i<QS.length).length;
+  const hit=m.hit.filter(i=>i>=0&&i<QS.length).length;
+  $("mem-label").textContent="Progresso: "+seen+"/"+QS.length+" concluídas ("+hit+" corretas)";
+  $("mem-bar").style.width=(seen/QS.length*100)+"%";
+}
+function pickRound(customIdx){
+  if(Array.isArray(customIdx)&&customIdx.length)return shuffle(customIdx.slice());
+  const m=getMem(),unseen=[],retry=[],done=[];
+  for(let i=0;i<QS.length;i++){
+    if(!m.seen.includes(i))unseen.push(i);
+    else if(!m.hit.includes(i))retry.push(i);
+    else done.push(i);
+  }
+  shuffle(unseen);shuffle(retry);shuffle(done);
+  return shuffle(unseen.concat(retry).concat(done).slice(0,Math.min(ROUND,QS.length)));
+}
+
+let AC=null;
+function tone(f,d,ty,v,w,to){
+  if(mute)return;
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();
+    o.type=ty||"sine";o.frequency.setValueAtTime(f,t);
+    if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+    g.gain.setValueAtTime(v||.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)
+  }catch(e){}
+}
+const arp=(fs,d,ty,v,gap)=>fs.forEach((f,i)=>tone(f,d,ty,v,i*gap));
+const SFX={
+  click:()=>tone(520,.07,"sine",.07),
+  go:()=>tone(330,.25,"sine",.1,0,660),
+  ok:()=>arp([523,659,784],.18,"triangle",.12,.07),
+  combo:()=>arp([784,988,1175,1568],.16,"triangle",.1,.06),
+  no:()=>{tone(260,.18,"square",.07);tone(170,.32,"square",.07,.17)},
+  tick:()=>tone(960,.04,"square",.035),
+  win:()=>arp([523,659,784,1047,1319],.28,"triangle",.12,.11)
+};
+function snd(){document.querySelectorAll(".snd").forEach(b=>{b.innerHTML=mute?MUTE:SPK;b.setAttribute("aria-pressed",String(!mute))})}
+document.querySelectorAll(".snd").forEach(b=>b.onclick=()=>{mute=!mute;try{localStorage.setItem("qtmc-mute",mute?"1":"0")}catch(e){}snd();SFX.click()});
+
+function start(idx){
+  SFX.go();
+  st={score:0,ok:0,streak:0,maxs:0,time:0,res:[]};
+  order=pickRound(idx);cur=0;
+  tw[0].v=tw[0].t=tw[0].r=0;$("score").textContent="0 pts";$("fl").textContent="0";
+  show("s-play");load()
+}
+function load(){
+  const qIdx=order[cur],q=QS[qIdx];
+  $("qpos").textContent="Questão "+(cur+1)+"/"+order.length;
+  $("pg").style.transform="scaleX("+cur/order.length+")";
+  $("q").textContent=q[0];
+  const box=$("opts");box.innerHTML="";
+  shuffle([q[1],q[2],q[3],q[4]].map((t,i)=>({t,c:!i}))).forEach((x,i)=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="o";b.style.setProperty("--i",i);b.dataset.c=x.c?1:0;
+    b.innerHTML="<i>"+"ABCD"[i]+"</i><span></span>";b.lastChild.textContent=x.t;
+    b.onclick=()=>pick(b);box.appendChild(b)
+  });
+  sel=null;setM("idle");
+  const fb=$("fb");fb.className="fb";fb.textContent="";
+  const g=$("go");g.disabled=true;g.className="go";g.textContent="VERIFICAR";
+  const r=$("qr");r.classList.remove("in");void r.offsetWidth;r.classList.add("in");
+  $("tr").classList.remove("hot");$("tb").style.transform="scaleX(1)";$("sec").textContent=T+" s";
+  lastSec=T;t0=performance.now();locked=false;playing=true
+}
+function pick(b){
+  if(locked)return;sel=b;
+  document.querySelectorAll(".o").forEach(o=>o.classList.toggle("sl",o===b));
+  $("go").disabled=false;SFX.click()
+}
+function timer(now){
+  const left=Math.min(T,Math.max(0,T-(now-t0)/1000)),s=Math.ceil(left);
+  $("tb").style.transform="scaleX("+left/T+")";
+  if(s!==lastSec){
+    lastSec=s;$("sec").textContent=s+" s";
+    if(s<=5&&s>0){SFX.tick();$("tr").classList.add("hot");if(!sel)setM("hurry")}
+  }
+  if(left<=0)answer(sel)
+}
+function answer(btn){
+  if(locked)return;locked=true;playing=false;
+  const qIdx=order[cur],q=QS[qIdx],el=Math.min(T,(performance.now()-t0)/1000),good=!!btn&&btn.dataset.c==="1",fb=$("fb"),g=$("go");
+  st.time+=el;
+  markMem(qIdx,good);
+  document.querySelectorAll(".o").forEach(b=>{
+    b.disabled=true;b.classList.remove("sl");
+    if(b.dataset.c==="1")b.classList.add("ok");else if(b===btn)b.classList.add("bad");else b.classList.add("dim")
+  });
+  fb.innerHTML="<strong></strong>";
+  const mr=$("qm").getBoundingClientRect();
+  if(good){
+    st.ok++;st.streak++;st.maxs=Math.max(st.maxs,st.streak);
+    const mult=Math.min(3,1+Math.floor((st.streak-1)/2)*.5),gain=Math.round((100+Math.round((T-el)/T*100))*mult);
+    st.score+=gain;tw[0].t=st.score;
+    fb.className="fb on good";fb.firstChild.textContent="Correto! +"+gain+" pts";
+    setM("ok");(mult>1?SFX.combo:SFX.ok)();vib(30);
+    burst(mr.left+mr.width/2,mr.top+mr.height/2,36);floatPts("+"+gain,mr)
+  }else{
+    st.streak=0;
+    fb.className="fb on bad";fb.firstChild.textContent=btn?"Resposta incorreta":"Tempo esgotado";
+    g.className="go bad";setM("no");SFX.no();vib([60,40,60])
+  }
+  $("fl").textContent=st.streak;
+  const w=$("flw");w.classList.remove("pop");void w.offsetWidth;if(good)w.classList.add("pop");
+  const d=document.createElement("span");d.textContent=q[5];fb.appendChild(d);
+  st.res.push({i:qIdx,ok:good});
+  $("pg").style.transform="scaleX("+(cur+1)/order.length+")";
+  g.disabled=false;g.textContent=cur===order.length-1?"VER RESULTADO":"CONTINUAR";
+  g.focus({preventScroll:true});g.scrollIntoView({behavior:RM?"auto":"smooth",block:"nearest"})
+}
+function floatPts(t,r){
+  const e=document.createElement("div");e.className="fp";e.textContent=t;
+  e.style.left=(r.left+r.width/2)+"px";e.style.top=r.top+"px";
+  document.body.appendChild(e);e.onanimationend=()=>e.remove()
+}
+function bestTxt(){const b=best();$("best").textContent=b?"Melhor pontuação: "+b+" pts":"Sem pontuação anterior"}
+function finish(){
+  playing=false;show("s-end");
+  const nw=st.score>best(),tot=order.length,pc=st.ok/tot,ns=pc>=.9?3:pc>=.7?2:pc>=.5?1:0;
+  if(nw)try{localStorage.setItem(K,st.score)}catch(e){}
+  bestTxt();renderMem();setM(pc>=.7?"ok":pc<.5?"no":"idle");
+  $("rank").textContent=["Necessário revisar os procedimentos","Atenção aos pontos críticos de segurança","Bom desempenho operacional","Excelente domínio das normas de segurança"][ns];
+  $("stars").innerHTML=[0,1,2].map(i=>'<span style="--i:'+i+'" class="'+(i<ns?"on":"")+'">'+star(i<ns,40)+"</span>").join("");
+  $("rec").textContent=nw?"Nova melhor pontuação!":"Melhor pontuação: "+best()+" pts";
+  tw[1].v=0;tw[1].r=-1;tw[1].t=st.score;
+  $("st-ok").textContent=st.ok+"/"+tot;$("st-st").textContent=st.maxs;$("st-tm").textContent=(st.time/tot).toFixed(1)+"s";
+  const rv=$("rev");rv.innerHTML="";
+  st.res.forEach(r=>{
+    const q=QS[r.i],d=document.createElement("div"),e=document.createElement("em"),b=document.createElement("div"),t=document.createElement("span");
+    d.className="ri";e.textContent=r.ok?"✓":"✕";if(!r.ok)e.className="n";
+    t.textContent=q[0];b.appendChild(t);
+    if(!r.ok){
+      const a=document.createElement("p"),x=document.createElement("p");
+      a.textContent="Resposta certa: "+q[1];x.textContent=q[5];b.appendChild(a);b.appendChild(x)
+    }
+    d.appendChild(e);d.appendChild(b);rv.appendChild(d)
+  });
+  $("redo").style.display=st.ok<tot?"block":"none";
+  if(pc>=.5)SFX.win();
+  if(pc>=.7)for(let i=0;i<5;i++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*.28,34),i*240);
+  scrollTo(0,0)
+}
+$("go0").onclick=()=>start();
+$("again").onclick=()=>start();
+$("redo").onclick=()=>start(st.res.filter(r=>!r.ok).map(r=>r.i));
+$("reset-mem").onclick=()=>{
+  SFX.click();
+  saveMem({seen:[],hit:[]});
+  renderMem();
+};
+$("go").onclick=()=>{
+  if(!locked){if(sel)answer(sel)}
+  else{SFX.click();cur++;cur>=order.length?finish():load();scrollTo(0,0)}
+};
+$("x").onclick=function(){
+  if(this.dataset.a){delete this.dataset.a;this.classList.remove("ask");playing=false;locked=true;setM("idle");show("s-start");bestTxt();renderMem()}
+  else{this.dataset.a=1;this.classList.add("ask");setTimeout(()=>{delete this.dataset.a;this.classList.remove("ask")},2500)}
+};
+$("m0").onclick=()=>{
+  const ok=$("m0").querySelector(".m").getAttribute("data-s")!=="ok";
+  setM(ok?"ok":"no");(ok?SFX.ok:SFX.no)();
+  if(ok){const r=$("m0").getBoundingClientRect();burst(r.left+r.width/2,r.top+50,26)}
+};
+addEventListener("keydown",e=>{
+  if(!$("s-play").classList.contains("on")||locked)return;
+  const k=e.key.toLowerCase();let i="abcd".indexOf(k);if(i<0)i="1234".indexOf(k);
+  const b=$("opts").children[i];if(b){pick(b);$("go").focus({preventScroll:true})}
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)pauseAt=performance.now();
+  else if(pauseAt){t0+=performance.now()-pauseAt;pauseAt=0}
+});
+
+const fx=$("fx"),cx=fx.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),COL=["#158557","#ff9f1c","#1d6fd6","#ffc533","#d64545"];
+let W=0,H=0,P=[];
+function size(){W=innerWidth;H=innerHeight;fx.width=W*dpr;fx.height=H*dpr}
+size();addEventListener("resize",size);
+function burst(x,y,n){
+  if(RM)return;
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,s=180+Math.random()*460;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-220,r:3+Math.random()*4,c:COL[i%5],l:1,a:Math.random()*6,w:(Math.random()-.5)*14})}
+}
+let last=performance.now();
+function loop(now){
+  const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
+  if(playing&&!locked)timer(now);
+  tw.forEach(x=>{
+    if(x.v!==x.t){
+      x.v+=(x.t-x.v)*Math.min(1,dt*7);if(Math.abs(x.t-x.v)<.5)x.v=x.t;
+      const r=Math.round(x.v);if(r!==x.r){x.r=r;x.e.textContent=r+x.s}
+    }
+  });
+  if(P.length){
+    cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+    P=P.filter(p=>{
+      p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*.9;p.a+=p.w*dt;
+      if(p.l<=0)return false;
+      cx.globalAlpha=p.l;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore();return true
+    });
+    cx.globalAlpha=1;if(!P.length)cx.clearRect(0,0,W,H)
+  }
+  requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop);
+renderMem();snd();bestTxt();
+})();
+</script>
+</body>
+</html>
